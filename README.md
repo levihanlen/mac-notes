@@ -134,3 +134,69 @@ then launch it once. To have it start automatically, add it in
 - Window position/size is remembered.
 - Quitting leaves the note being typed into first, so its last keystrokes are saved.
 - Quit from the pencil icon in the menu bar.
+
+## iPhone test app (`ios/`)
+
+A small app that proves the sound for the music tab: it plays a memo, listens while it plays, and
+keeps what you just sang, with the phone locked. The second tab is /note, to see it open with no
+signal. The look is throwaway; `ios/AudioCore/` is meant to stay.
+
+### Install
+
+```sh
+ios/install.sh
+```
+
+It builds, signs, installs and opens it, over a cable or wifi, and says what to do when it can't.
+`--check` only says whether the phone can be reached. The first time, on the Mac's own screen:
+Xcode → **Settings → Accounts** → **+**, and sign in with the Apple ID on team 9LWJM2QQFF.
+
+### Try it on a walk (2 minutes)
+
+At home, once:
+
+1. **bring in** a song from Files, or share one to **note** from another app.
+2. Plug in the EarPods and press **play**. Allow the microphone. It should say **listening**.
+3. Lock the phone and wake it. A card says "listening". Press **Allow** on it, just this once.
+
+Walking, phone locked:
+
+4. Sing along for half a minute. Pause and play with the button on the EarPods; two presses skip on.
+5. Press **keep** on the card (the phone may want your face first). Sing on a little. Press **stop**.
+6. Open the app and press play. Your take plays over the song. Does it line up? If not, nudge it:
+   **−** if it's late, **+** if it's early. New takes on the same earphones start with that nudge.
+7. Press play again, lock it, and pull the EarPods out. The song should pause.
+8. Screenshot the bottom of the screen, where it says what happened.
+
+With a minute more: press **check timing**, with an earbud held to its microphone. It plays clicks
+and measures how far off takes are. Then the same with AirPods, on "phone mic" and "AirPods mic".
+For the other tab, sign in to /note, wait for "saved for no signal", then airplane mode and
+**open again**.
+
+### How it behaves
+
+- Play turns the microphone on, and it stays on through a pause: iOS won't let a locked phone turn
+  it on again. After ten minutes paused it lets go.
+- The last ten minutes are held on the phone and deleted unless kept. While paused nothing is held.
+- **keep** saves everything held and records on until **stop**, which also pauses. On a paused memo
+  it just saves. Every seek, pause and pass of a loop gives its own take; under a second is dropped.
+  Where takes from one keep overlap, the longest sounds and the others start muted.
+- Pausing while recording records on, as a take of its own marked "memo was paused".
+- A box at the top of the screen says when it isn't listening and why; so does the card, with a
+  **listen** button in place of keep.
+- AirPods play in full quality with the phone's or EarPods' mic. With their own mic chosen, iOS 26's
+  high quality link is used where the AirPods have it, or else the phone-call one, and the music
+  drops with it. The readout says which.
+- Memos and takes are in the Files app too, under On My iPhone → note. Takes are 24-bit WAV.
+
+### Tests
+
+```sh
+cd ios && xcodegen
+xcodebuild -project Note.xcodeproj -scheme Note -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath build test
+```
+
+These cover the timing sums, the tape on disk, and the real engine rendered by hand, where every take
+has to match the memo sample for sample. The `NoteWalk` scheme does the walk above in the simulator,
+lock screen included. In the simulator the app hears what it plays, silently; it never opens the
+Mac's microphone.

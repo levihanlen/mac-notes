@@ -1,0 +1,96 @@
+name: Note
+options:
+  bundleIdPrefix: com.levihanlen
+  deploymentTarget:
+    iOS: "27.0"
+settings:
+  base:
+    DEVELOPMENT_TEAM: 9LWJM2QQFF
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+
+targets:
+  Note:
+    type: application
+    platform: iOS
+    sources: [App, AudioCore, Shared]
+    dependencies:
+      - target: NoteActivity
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.levihanlen.notes
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: note
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIUserInterfaceStyle: Dark
+        UIBackgroundModes: [audio]
+        NSMicrophoneUsageDescription: To hear you sing along. Nothing is kept unless you press keep.
+        NSSupportsLiveActivities: true
+        # The only site the /note screen may open. Without this it can't open offline.
+        WKAppBoundDomains: [levihanlen.com]
+        # The memos show in the Files app, and "open in note" in the share sheet.
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Audio
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.audio]
+
+  # The card on the lock screen.
+  NoteActivity:
+    type: app-extension
+    platform: iOS
+    sources: [Activity, Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.levihanlen.notes.activity
+    info:
+      path: Activity/Info.plist
+      properties:
+        CFBundleDisplayName: note
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+
+  NoteTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: Note
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.levihanlen.notes.tests
+        GENERATE_INFOPLIST_FILE: true
+
+  # Drives the real app in the simulator, lock screen and all.
+  NoteWalk:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Walk]
+    dependencies:
+      - target: Note
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.levihanlen.notes.walk
+        GENERATE_INFOPLIST_FILE: true
+
+schemes:
+  Note:
+    build:
+      targets:
+        Note: all
+    test:
+      targets: [NoteTests]
+  NoteWalk:
+    build:
+      targets:
+        Note: all
+    test:
+      targets: [NoteWalk]
